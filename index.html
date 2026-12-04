@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RS 话术生成器 · 三语同步 · 奖励领取进度</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #f0f8f3 0%, #e8f5e9 100%);
+            display: flex;
+            justify-content: center;
+            padding: 20px 15px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1450px;
+            width: 100%;
+        }
+        h1 {
+            font-size: 1.8rem;
+            color: #1b4e3a;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        h1 small {
+            font-size: 0.9rem;
+            background: #d5ecdf;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-weight: 500;
+            color: #2e7d32;
+        }
+        .row-split {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .col-half {
+            flex: 1 1 420px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 30px -8px rgba(0, 60, 30, 0.15);
+            padding: 25px;
+            border: 1px solid rgba(60, 130, 90, 0.2);
+        }
+        .newbie-panel {
+            border-top: 10px solid #118c5e;
+        }
+        .inviter-panel {
+            border-top: 10px solid #c98f1f;
+        }
+        .panel-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .newbie-title { color: #118c5e; }
+        .inviter-title { color: #b86000; }
+
+        .level-section {
+            background: #e9f4ee;
+            border-radius: 40px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+        }
+        .level-label {
+            font-weight: 600;
+            color: #1d5c41;
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+        .level-btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .level-btn {
+            background: white;
+            border: 2px solid #a7d5bb;
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: #1d543e;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .level-btn:hover {
+            background: #d5ecdf;
+            transform: translateY(-2px);
+        }
+        .level-btn.active {
+            background: #1e4b3e;
+            color: white;
+            border-color: #1e4b3e;
+            box-shadow: 0 4px 12px rgba(30, 75, 62, 0.3);
+        }
+
+        .preset-card {
+            background: #eef3ff;
+            border: 1px solid #aec4f5;
+        }
+        .preset-card .level-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px 14px;
+        }
+        .preset-row {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .preset-row .lv-tag {
+            font-weight: 700;
+            color: #2b3d8a;
+            font-size: 0.8rem;
+        }
+        .preset-card .preset-row input {
+            width: 100%;
+            padding: 6px 10px;
+            border: 2px solid #aebef0;
+            border-radius: 10px;
+            font-weight: 600;
+            color: #1a2a55;
+            font-size: 0.95rem;
+            text-align: center;
+            background: white;
+        }
+        .preset-card input:focus { outline: none; border-color: #4a68d8; }
+        .preset-title { color: #2b3d8a; }
+        .preset-hint { color: #44549c; }
+        .preset-btns { display: flex; gap: 8px; }
+        .preset-btns button {
+            background: #2b3d8a; border: none; color: white;
+            padding: 8px 18px; border-radius: 8px; font-weight: 700; cursor: pointer;
+        }
+        .preset-btns button:hover { background: #1a2a55; }
+
+        .reward-row {
+            background: #f0fcf6;
+            padding: 14px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            border: 1px solid #b3dec9;
+        }
+        .reward-row label {
+            font-weight: 700;
+            color: #1a573b;
+            font-size: 0.95rem;
+        }
+        .percent-input {
+            width: 90px;
+            padding: 10px 14px;
+            border: 2px solid #a7d5bb;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #1d4b33;
+            font-size: 1rem;
+            text-align: center;
+        }
+        .percent-input:focus {
+            outline: none;
+            border-color: #1e7e5a;
+        }
+        .amount-input {
+            width: 120px;
+            padding: 10px 14px;
+            border: 2px solid #a7d5bb;
+            border-radius: 30px;
+            font-weight: 600;
+            color: #1d4b33;
+            font-size: 1rem;
+            text-align: center;
+        }
+        .amount-input:focus {
+            outline: none;
+            border-color: #1e7e5a;
+        }
+        .inline-hint {
+            font-size: 0.75rem;
+            color: #517e66;
+        }
+
+        .checkbox-row {
+            background: #fff8e6;
+            padding: 14px 20px;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            border: 1px solid #ffd699;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #8b6914;
+            font-size: 0.95rem;
+        }
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #c98f1f;
+        }
+
+        .lang-copy-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0 12px;
+        }
+        .lang-btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .lang-btn {
+            background: white;
+            border: 2px solid #bfdecb;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            color: #1d543e;
+            transition: all 0.2s;
+        }
+        .lang-btn:hover {
+            background: #e8f5e9;
+        }
+        .lang-btn.active {
+            background: #1e4b3e;
+            border-color: #1e4b3e;
+            color: white;
+        }
+        .copy-btn {
+            background: #1e4b3e;
+            border: none;
+            color: white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,80,40,0.3);
+            transition: all 0.2s;
+        }
+        .copy-btn:hover {
+            background: #146b48;
+            transform: scale(1.02);
+        }
+        .copy-btn.copied {
+            background: #108c5a;
+        }
+
+        .speech-preview {
+            background: #f9fffc;
+            border: 2px dashed #9bc6b0;
+            border-radius: 25px;
+            padding: 20px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #173e2d;
+            white-space: pre-wrap;
+            min-height: 350px;
+            max-height: 450px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 30px;
+            padding: 25px;
+            margin-top: 25px;
+            box-shadow: 0 15px 30px -10px rgba(0,50,20,0.1);
+        }
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            border: 1px solid #c0ddce;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 900px;
+        }
+        th {
+            background: #1e4b3e;
+            color: white;
+            padding: 12px 8px;
+            border-right: 1px solid #3f8068;
+        }
+        td {
+            padding: 10px 8px;
+            border: 1px solid #cbe6d9;
+            text-align: right;
+        }
+        td:first-child {
+            background: #e8f3ee;
+            font-weight: 600;
+            color: #0f4c3a;
+            text-align: left;
+            border-right: 2px solid #afd5c2;
+        }
+        .footnote {
+            background: #ecf9f2;
+            border-radius: 50px;
+            padding: 15px 25px;
+            color: #2b6852;
+            border: 1px dashed #85c7a8;
+            margin: 20px 0 10px;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+        .super-draw-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fff0e0;
+            padding: 6px 16px 6px 12px;
+            border-radius: 40px;
+            border: 2px solid #e6a017;
+        }
+        .super-draw-wrap input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #d48c0c;
+            cursor: pointer;
+        }
+        .super-draw-wrap label {
+            font-weight: 800;
+            color: #a85800;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .ai-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #e6f7f0;
+            padding: 6px 16px 6px 12px;
+            border-radius: 40px;
+            border: 2px solid #2b8c6b;
+        }
+        .ai-wrap input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            accent-color: #2b8c6b;
+            cursor: pointer;
+        }
+        .ai-wrap label {
+            font-weight: 800;
+            color: #0b4b34;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        /* 奖励领取进度专用样式（简洁，与现有风格融合） */
+        .progress-notice {
+            margin: 16px 0 8px;
+            background: #fff4e5;
+            border-left: 6px solid #f5a623;
+            border-radius: 16px;
+            padding: 16px 22px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: #4a2e0e;
+            box-shadow: 0 4px 12px rgba(245, 166, 35, 0.1);
+            white-space: pre-wrap;
+            font-weight: 500;
+        }
+        .progress-notice strong {
+            color: #b85e00;
+            font-weight: 800;
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+<div class="container">
+    <h1>🧩 RS 话术生成器 <small>荣耀时刻版｜三语同步｜奖励领取进度</small></h1>
+
+    <div class="row-split">
+        <!-- 新员工面板 -->
+        <div class="col-half newbie-panel">
+            <div class="panel-title newbie-title">🌟 新员工面板</div>
+
+            <div class="level-section">
+                <div class="level-label">🆕 选择新员工等级</div>
+                <div class="level-btn-group" id="newbieLevelGroup">
+                    <button class="level-btn active" onclick="setNewbieLevel('R1')">R1</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R2')">R2</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R3')">R3</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R4')">R4</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R5')">R5</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R6')">R6</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R7')">R7</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R8')">R8</button>
+                    <button class="level-btn" onclick="setNewbieLevel('R9')">R9</button>
+                </div>
+            </div>
+
+            <div class="reward-row">
+                <label>🎉 活动奖励 %</label>
+                <input type="number" id="newbieActivity" class="percent-input" value="0" min="0" max="100" step="0.1" onkeyup="updatePreview()" onchange="updatePreview()">%
+                <span class="inline-hint">基于等级价格</span>
+
+                <label>💵 自定义金额</label>
+                <input type="number" id="newbieActivityAmount" class="amount-input" value="" min="0" step="0.01" placeholder="RM" onkeyup="updatePreview()" onchange="updatePreview()">
+                <span class="inline-hint">百分比为 0 时以此金额为准</span>
+            </div>
+
+            <div class="reward-row">
+                <label>🎁 额外奖励 %</label>
+                <input type="number" id="newbieExtra" class="percent-input" value="0" min="0" max="100" step="0.1" onkeyup="updatePreview()" onchange="updatePreview()">%
+                <span class="inline-hint">基于等级价格</span>
+
+                <label>💵 自定义金额</label>
+                <input type="number" id="newbieExtraAmount" class="amount-input" value="" min="0" step="0.01" placeholder="RM" onkeyup="updatePreview()" onchange="updatePreview()">
+                <span class="inline-hint">百分比为 0 时以此金额为准</span>
+            </div>
+
+            <div class="checkbox-row">
+                <label class="checkbox-item">
+                    <input type="checkbox" id="newbieCash" onchange="updatePreview()"> 💵 现金代码
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="newbieLucky" onchange="updatePreview()"> 🎰 幸运抽奖
+                </label>
+                <div class="super-draw-wrap">
+                    <input type="checkbox" id="newbieSuperDraw" onchange="updatePreview()">
+                    <label for="newbieSuperDraw">🎰 超级大抽奖</label>
+                </div>
+                <div class="ai-wrap">
+                    <input type="checkbox" id="newbieAiFeeding" onchange="updatePreview()">
+                    <label for="newbieAiFeeding">🤖 AI智能喂养</label>
+                </div>
+            </div>
+
+            <div class="lang-copy-row">
+                <div class="lang-btn-group">
+                    <button class="lang-btn active" id="newbieLangCn" onclick="setNewbieLang('cn')">🇨🇳 中文</button>
+                    <button class="lang-btn" id="newbieLangEn" onclick="setNewbieLang('en')">🇬🇧 EN</button>
+                    <button class="lang-btn" id="newbieLangMy" onclick="setNewbieLang('my')">🇲🇾 BM</button>
+                </div>
+                <button class="copy-btn" onclick="copyNewbie(event)">📋 复制话术</button>
+            </div>
+
+            <div class="speech-preview" id="newbiePreview">请点击等级按钮开始生成话术...</div>
+            <!-- 奖励领取进度通知（动态插入） -->
+            <div id="newbieProgressNotice" class="progress-notice" style="display: none;"></div>
+        </div>
+
+        <!-- 邀请者面板 -->
+        <div class="col-half inviter-panel">
+            <div class="panel-title inviter-title">🤝 邀请者面板</div>
+
+            <div class="level-section">
+                <div class="level-label">🙋 选择邀请者等级</div>
+                <div class="level-btn-group" id="inviterLevelGroup">
+                    <button class="level-btn active" onclick="setInviterLevel('R1')">R1</button>
+                    <button class="level-btn" onclick="setInviterLevel('R2')">R2</button>
+                    <button class="level-btn" onclick="setInviterLevel('R3')">R3</button>
+                    <button class="level-btn" onclick="setInviterLevel('R4')">R4</button>
+                    <button class="level-btn" onclick="setInviterLevel('R5')">R5</button>
+                    <button class="level-btn" onclick="setInviterLevel('R6')">R6</button>
+                    <button class="level-btn" onclick="setInviterLevel('R7')">R7</button>
+                    <button class="level-btn" onclick="setInviterLevel('R8')">R8</button>
+                    <button class="level-btn" onclick="setInviterLevel('R9')">R9</button>
+                </div>
+            </div>
+
+            <div class="reward-row">
+                <label>🎉 活动奖励 %</label>
+                <input type="number" id="inviterActivity" class="percent-input" value="0" min="0" max="100" step="0.1" onkeyup="updatePreview()" onchange="updatePreview()">%
+                <span class="inline-hint">基于新员工等级价格</span>
+
+                <label>💵 自定义金额</label>
+                <input type="number" id="inviterActivityAmount" class="amount-input" value="" min="0" step="0.01" placeholder="RM" onkeyup="updatePreview()" onchange="updatePreview()">
+                <span class="inline-hint">百分比为 0 时以此金额为准</span>
+            </div>
+
+            <div class="reward-row">
+                <label>🎁 额外奖励 %</label>
+                <input type="number" id="inviterExtra" class="percent-input" value="0" min="0" max="100" step="0.1" onkeyup="updatePreview()" onchange="updatePreview()">%
+                <span class="inline-hint">基于新员工等级</span>
+
+                <label>💵 自定义金额</label>
+                <input type="number" id="inviterExtraAmount" class="amount-input" value="" min="0" step="0.01" placeholder="RM" onkeyup="updatePreview()" onchange="updatePreview()">
+                <span class="inline-hint">百分比为 0 时以此金额为准</span>
+            </div>
+
+            <div class="checkbox-row">
+                <label class="checkbox-item">
+                    <input type="checkbox" id="inviterCash" onchange="updatePreview()"> 💵 现金代码
+                </label>
+                <label class="checkbox-item">
+                    <input type="checkbox" id="inviterLucky" onchange="updatePreview()"> 🎰 幸运抽奖
+                </label>
+                <label class="checkbox-item" style="color: #0f5a3a; font-weight:700;">
+                    <input type="checkbox" id="inviterSubAccount" onchange="updatePreview()"> 🧑‍🤝‍🧑 子账号
+                </label>
+                <div class="super-draw-wrap">
+                    <input type="checkbox" id="inviterSuperDraw" onchange="updatePreview()">
+                    <label for="inviterSuperDraw">🎰 超级大抽奖</label>
+                </div>
+                <div class="ai-wrap">
+                    <input type="checkbox" id="inviterAiFeeding" onchange="updatePreview()">
+                    <label for="inviterAiFeeding">🤖 AI智能喂养</label>
+                </div>
+            </div>
+
+            <div class="lang-copy-row">
+                <div class="lang-btn-group">
+                    <button class="lang-btn active" id="inviterLangCn" onclick="setInviterLang('cn')">🇨🇳 中文</button>
+                    <button class="lang-btn" id="inviterLangEn" onclick="setInviterLang('en')">🇬🇧 EN</button>
+                    <button class="lang-btn" id="inviterLangMy" onclick="setInviterLang('my')">🇲🇾 BM</button>
+                </div>
+                <button class="copy-btn" onclick="copyInviter(event)">📋 复制话术</button>
+            </div>
+
+            <div class="speech-preview" id="inviterPreview">请点击等级按钮开始生成话术...</div>
+            <!-- 奖励领取进度通知（动态插入） -->
+            <div id="inviterProgressNotice" class="progress-notice" style="display: none;"></div>
+        </div>
+    </div>
+
+    <div class="footnote" id="ruleText">
+        ⚙️ 邀请者等级 ≥ 新员工 → 显示每日3%佣金段落；否则隐藏。<br>
+        💵 现金代码勾选后添加现金代码提示 | 🎰 幸运抽奖勾选后添加抽奖机会提示 | 🧑‍🤝‍🧑 子账号勾选后使用子账号专属话术 | 🎰 超级大抽奖勾选后显示超级大抽奖提示 | 🤖 AI智能喂养勾选后显示AI智能喂养提示<br>
+        🏷️ 奖励金额：百分比 &gt; 0 时按百分比计算；百分比为 0 时以自定义金额为准（金额自动带 RM）<br>
+        🎁 奖励领取进度：固定提示文字会显示在新员工与邀请者话术底部。
+    </div>
+
+    <!-- 预设金额区域（保留原样） -->
+    <div class="card set" style="margin-bottom: 25px;">
+        <div style="display:flex; flex-wrap:wrap; gap:18px;">
+            <div class="col-half preset-card" style="border-radius:20px; padding:18px; min-width:360px; flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                    <div class="preset-title" style="font-weight:700;">🗂️ 每等级预设金额 · 新员工</div>
+                    <div class="preset-btns">
+                        <button type="button" onclick="loadPresets('newbie')">⬇️ 导入当前输入框</button>
+                        <button type="button" onclick="applyPresets('newbie')">⬆️ 应用到输入框</button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+                    <label style="font-weight:600; color:#2b3d8a;">🎉 活动 RM</label>
+                    <label style="font-weight:600; color:#2b3d8a;">🎁 额外 RM</label>
+                </div>
+                <div class="level-grid" id="newbiePresetGrid"></div>
+                <div class="preset-hint" style="margin-top:10px; font-size:0.8rem;">填写后，选择新员工等级时会自动把该等级预设金额同时填入两块面板的"自定义金额"（邀请者奖励跟随新员工等级判定；百分比 &gt; 0 时仍按百分比计算）。</div>
+            </div>
+            <div class="col-half preset-card" style="border-radius:20px; padding:18px; min-width:360px; flex:1;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                    <div class="preset-title" style="font-weight:700;">🗂️ 每等级预设金额 · 邀请者</div>
+                    <div class="preset-btns">
+                        <button type="button" onclick="loadPresets('inviter')">⬇️ 导入当前输入框</button>
+                        <button type="button" onclick="applyPresets('inviter')">⬆️ 应用到输入框</button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:12px; margin-bottom:10px; flex-wrap:wrap;">
+                    <label style="font-weight:600; color:#2b3d8a;">🎉 活动 RM</label>
+                    <label style="font-weight:600; color:#2b3d8a;">🎁 额外 RM</label>
+                </div>
+                <div class="level-grid" id="inviterPresetGrid"></div>
+                <div class="preset-hint" style="margin-top:10px; font-size:0.8rem;">填写后，选择新员工等级时会自动把该等级预设金额同时填入两块面板的"自定义金额"（邀请者奖励跟随新员工等级判定；百分比 &gt; 0 时仍按百分比计算）。</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 style="font-size: 1.5rem; margin-bottom: 15px; color: #1b4e3a;">📊 等级收益基准表</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>级别</th><th>价格</th><th>数量</th><th>单天</th><th>日收益</th><th>回本</th><th>30天</th><th>365天</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>R1</td><td>150</td><td>5</td><td>1</td><td>5</td><td>30天</td><td>150</td><td>1,825</td></tr>
+                    <tr><td>R2</td><td>450</td><td>10</td><td>1.5</td><td>15</td><td>30天</td><td>450</td><td>5,475</td></tr>
+                    <tr><td>R3</td><td>1,350</td><td>20</td><td>2.25</td><td>45</td><td>30天</td><td>1,350</td><td>16,425</td></tr>
+                    <tr><td>R4</td><td>4,480</td><td>40</td><td>4</td><td>160</td><td>28天</td><td>4,800</td><td>58,400</td></tr>
+                    <tr><td>R5</td><td>13,440</td><td>80</td><td>6</td><td>480</td><td>28天</td><td>14,400</td><td>175,200</td></tr>
+                    <tr><td>R6</td><td>32,400</td><td>150</td><td>8</td><td>1,200</td><td>27天</td><td>36,000</td><td>438,000</td></tr>
+                    <tr><td>R7</td><td>65,000</td><td>250</td><td>10</td><td>2,500</td><td>26天</td><td>75,000</td><td>912,500</td></tr>
+                    <tr><td>R8</td><td>130,000</td><td>400</td><td>13</td><td>5,200</td><td>25天</td><td>156,000</td><td>1,898,000</td></tr>
+                    <tr><td>R9</td><td>259,200</td><td>600</td><td>18</td><td>10,800</td><td>24天</td><td>324,000</td><td>3,942,000</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// 等级数据
+const levelData = {
+    'R1': { price: 150, daily: 5, monthly: 150, yearly: 1825, bonus: 15.00 },
+    'R2': { price: 450, daily: 15, monthly: 450, yearly: 5475, bonus: 45.00 },
+    'R3': { price: 1350, daily: 45, monthly: 1350, yearly: 16425, bonus: 135.00 },
+    'R4': { price: 4480, daily: 160, monthly: 4800, yearly: 58400, bonus: 448.00 },
+    'R5': { price: 13440, daily: 480, monthly: 14400, yearly: 175200, bonus: 1344.00 },
+    'R6': { price: 32400, daily: 1200, monthly: 36000, yearly: 438000, bonus: 3240.00 },
+    'R7': { price: 65000, daily: 2500, monthly: 75000, yearly: 912500, bonus: 6500.00 },
+    'R8': { price: 130000, daily: 5200, monthly: 156000, yearly: 1898000, bonus: 13000.00 },
+    'R9': { price: 259200, daily: 10800, monthly: 324000, yearly: 3942000, bonus: 25920.00 }
+};
+
+// 状态
+let newbieLevel = 'R1';
+let inviterLevel = 'R1';
+let newbieLang = 'cn';
+let inviterLang = 'cn';
+
+// 每等级预设金额
+const R_LEVELS = ['R1','R2','R3','R4','R5','R6','R7','R8','R9'];
+let preset = {
+    newbie: R_LEVELS.reduce((m, l) => (m[l] = { act: '', ext: '' }, m), {}),
+    inviter: R_LEVELS.reduce((m, l) => (m[l] = { act: '', ext: '' }, m), {})
+};
+
+// ---------- 自动保存/恢复机制 ----------
+const STORAGE_KEY = 'rs_auto_save_v3';
+
+function collectState() {
+    return {
+        newbieLevel,
+        inviterLevel,
+        newbieLang,
+        inviterLang,
+        preset,
+        newbieActivity: document.getElementById('newbieActivity').value,
+        newbieActivityAmount: document.getElementById('newbieActivityAmount').value,
+        newbieExtra: document.getElementById('newbieExtra').value,
+        newbieExtraAmount: document.getElementById('newbieExtraAmount').value,
+        newbieCash: document.getElementById('newbieCash').checked,
+        newbieLucky: document.getElementById('newbieLucky').checked,
+        newbieSuperDraw: document.getElementById('newbieSuperDraw').checked,
+        newbieAiFeeding: document.getElementById('newbieAiFeeding').checked,
+        inviterActivity: document.getElementById('inviterActivity').value,
+        inviterActivityAmount: document.getElementById('inviterActivityAmount').value,
+        inviterExtra: document.getElementById('inviterExtra').value,
+        inviterExtraAmount: document.getElementById('inviterExtraAmount').value,
+        inviterCash: document.getElementById('inviterCash').checked,
+        inviterLucky: document.getElementById('inviterLucky').checked,
+        inviterSubAccount: document.getElementById('inviterSubAccount').checked,
+        inviterSuperDraw: document.getElementById('inviterSuperDraw').checked,
+        inviterAiFeeding: document.getElementById('inviterAiFeeding').checked,
+    };
+}
+
+let saveTimer = null;
+function scheduleSave() {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+        try {
+            const state = collectState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+            console.warn('自动保存失败', e);
+        }
+    }, 200);
+}
+
+function restoreState() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (!saved) return;
+        const s = JSON.parse(saved);
+        if (s.newbieLevel) newbieLevel = s.newbieLevel;
+        if (s.inviterLevel) inviterLevel = s.inviterLevel;
+        if (s.newbieLang) newbieLang = s.newbieLang;
+        if (s.inviterLang) inviterLang = s.inviterLang;
+
+        if (s.preset && s.preset.newbie && s.preset.inviter) {
+            R_LEVELS.forEach(lv => {
+                preset.newbie[lv] = s.preset.newbie[lv] || { act: '', ext: '' };
+                preset.inviter[lv] = s.preset.inviter[lv] || { act: '', ext: '' };
+            });
+        }
+
+        const setVal = (id, val) => {
+            const el = document.getElementById(id);
+            if (el && val !== undefined) el.value = val;
+        };
+        setVal('newbieActivity', s.newbieActivity);
+        setVal('newbieActivityAmount', s.newbieActivityAmount);
+        setVal('newbieExtra', s.newbieExtra);
+        setVal('newbieExtraAmount', s.newbieExtraAmount);
+        setVal('inviterActivity', s.inviterActivity);
+        setVal('inviterActivityAmount', s.inviterActivityAmount);
+        setVal('inviterExtra', s.inviterExtra);
+        setVal('inviterExtraAmount', s.inviterExtraAmount);
+
+        const setChk = (id, val) => {
+            const el = document.getElementById(id);
+            if (el && val !== undefined) el.checked = !!val;
+        };
+        setChk('newbieCash', s.newbieCash);
+        setChk('newbieLucky', s.newbieLucky);
+        setChk('newbieSuperDraw', s.newbieSuperDraw);
+        setChk('newbieAiFeeding', s.newbieAiFeeding);
+        setChk('inviterCash', s.inviterCash);
+        setChk('inviterLucky', s.inviterLucky);
+        setChk('inviterSubAccount', s.inviterSubAccount);
+        setChk('inviterSuperDraw', s.inviterSuperDraw);
+        setChk('inviterAiFeeding', s.inviterAiFeeding);
+
+        updateNewbieLevelButtons();
+        updateInviterLevelButtons();
+        updateNewbieLangButtons();
+        updateInviterLangButtons();
+
+        renderPresetGrid('newbie');
+        renderPresetGrid('inviter');
+
+    } catch (e) {
+        console.warn('恢复保存状态失败', e);
+    }
+}
+
+function attachAutoSave() {
+    const inputs = document.querySelectorAll('input, select');
+    inputs.forEach(el => {
+        el.addEventListener('input', scheduleSave);
+        el.addEventListener('change', scheduleSave);
+    });
+}
+
+const originalUpdatePreview = updatePreview;
+updatePreview = function() {
+    originalUpdatePreview();
+    scheduleSave();
+};
+
+window.onload = function() {
+    restoreState();
+    renderPresetGrid('newbie');
+    renderPresetGrid('inviter');
+    updateNewbieLevelButtons();
+    updateInviterLevelButtons();
+    updateNewbieLangButtons();
+    updateInviterLangButtons();
+    updatePreview();
+    attachAutoSave();
+};
+
+// ---------- 预设金额 ----------
+function renderPresetGrid(side) {
+    const grid = document.getElementById(side + 'PresetGrid');
+    grid.innerHTML = '';
+    R_LEVELS.forEach(lv => {
+        const wrap = document.createElement('div');
+        wrap.className = 'preset-row';
+        wrap.innerHTML = '<span class="lv-tag">' + lv + '</span>' +
+            '<input type="number" min="0" step="0.01" placeholder="RM" data-side="' + side + '" data-lv="' + lv + '" data-k="act" oninput="onPresetInput(this)">' +
+            '<input type="number" min="0" step="0.01" placeholder="RM" data-side="' + side + '" data-lv="' + lv + '" data-k="ext" oninput="onPresetInput(this)">';
+        grid.appendChild(wrap);
+    });
+    R_LEVELS.forEach(lv => {
+        grid.querySelectorAll('input[data-lv="' + lv + '"]').forEach(inp => {
+            inp.value = preset[side][lv][inp.dataset.k];
+        });
+    });
+}
+
+function onPresetInput(el) {
+    preset[el.dataset.side][el.dataset.lv][el.dataset.k] = el.value;
+    const judgeLevel = newbieLevel;
+    if (el.dataset.lv === judgeLevel) {
+        const prefix = (el.dataset.side === 'newbie') ? 'newbie' : 'inviter';
+        const target = document.getElementById(prefix + (el.dataset.k === 'act' ? 'ActivityAmount' : 'ExtraAmount'));
+        if (target) target.value = el.value;
+        updatePreview();
+    } else {
+        scheduleSave();
+    }
+}
+
+function applyPresetToPanel(side, level) {
+    const prefix = (side === 'newbie') ? 'newbie' : 'inviter';
+    ['ActivityAmount', 'ExtraAmount'].forEach((fid, i) => {
+        const el = document.getElementById(prefix + fid);
+        if (el) el.value = preset[side][level][i === 0 ? 'act' : 'ext'];
+    });
+}
+
+function loadPresets(side) {
+    const prefix = (side === 'newbie') ? 'newbie' : 'inviter';
+    const actEl = document.getElementById(prefix + 'ActivityAmount');
+    const extEl = document.getElementById(prefix + 'ExtraAmount');
+    if (actEl) preset[side][newbieLevel].act = actEl.value;
+    if (extEl) preset[side][newbieLevel].ext = extEl.value;
+    renderPresetGrid(side);
+    scheduleSave();
+}
+
+function applyPresets(side) {
+    applyPresetToPanel(side, newbieLevel);
+    updatePreview();
+    scheduleSave();
+}
+
+function setNewbieLevel(level) {
+    newbieLevel = level;
+    updateNewbieLevelButtons();
+    applyPresetToPanel('newbie', level);
+    applyPresetToPanel('inviter', level);
+    updatePreview();
+}
+
+function setInviterLevel(level) {
+    inviterLevel = level;
+    updateInviterLevelButtons();
+    updatePreview();
+}
+
+function setNewbieLang(lang) {
+    newbieLang = lang;
+    updateNewbieLangButtons();
+    updatePreview();
+}
+
+function setInviterLang(lang) {
+    inviterLang = lang;
+    updateInviterLangButtons();
+    updatePreview();
+}
+
+function updateNewbieLevelButtons() {
+    const buttons = document.getElementById('newbieLevelGroup').getElementsByTagName('button');
+    for (let btn of buttons) {
+        btn.classList.remove('active');
+        if (btn.textContent === newbieLevel) btn.classList.add('active');
+    }
+}
+
+function updateInviterLevelButtons() {
+    const buttons = document.getElementById('inviterLevelGroup').getElementsByTagName('button');
+    for (let btn of buttons) {
+        btn.classList.remove('active');
+        if (btn.textContent === inviterLevel) btn.classList.add('active');
+    }
+}
+
+function updateNewbieLangButtons() {
+    document.getElementById('newbieLangCn').classList.toggle('active', newbieLang === 'cn');
+    document.getElementById('newbieLangEn').classList.toggle('active', newbieLang === 'en');
+    document.getElementById('newbieLangMy').classList.toggle('active', newbieLang === 'my');
+}
+
+function updateInviterLangButtons() {
+    document.getElementById('inviterLangCn').classList.toggle('active', inviterLang === 'cn');
+    document.getElementById('inviterLangEn').classList.toggle('active', inviterLang === 'en');
+    document.getElementById('inviterLangMy').classList.toggle('active', inviterLang === 'my');
+}
+
+// 辅助函数
+function bold(text) { return '*' + text + '*'; }
+
+function getInputValue(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const val = parseFloat(el.value);
+    return isNaN(val) ? 0 : val;
+}
+
+function getCustomAmount(id) {
+    const el = document.getElementById(id);
+    if (!el || el.value.trim() === '') return 0;
+    const val = parseFloat(el.value);
+    return isNaN(val) ? 0 : val;
+}
+
+function getCheckboxValue(id) {
+    const el = document.getElementById(id);
+    return el ? el.checked : false;
+}
+
+function getReferralBonus() {
+    const newbieNum = parseInt(newbieLevel.replace('R', ''));
+    const inviterNum = parseInt(inviterLevel.replace('R', ''));
+    if (inviterNum < newbieNum) {
+        return levelData[inviterLevel].bonus;
+    } else {
+        return levelData[newbieLevel].bonus;
+    }
+}
+
+function hasDailyCommission() {
+    const newbieNum = parseInt(newbieLevel.replace('R', ''));
+    const inviterNum = parseInt(inviterLevel.replace('R', ''));
+    return inviterNum >= newbieNum;
+}
+
+// 奖励领取进度固定文案（三语）
+const PROGRESS_TEXT = {
+    cn: '🎁 奖励领取进度：\n已帮您申请领取本次奖励。目前申请领取奖励的人数较多，奖励正在按照顺序陆续发放中，预计将在半小时内到账，请您耐心等待。',
+    en: '🎁 Reward Claim Progress:\nWe have applied for this reward on your behalf. Due to the high volume of requests, rewards are being distributed in order and are expected to arrive within half an hour. Please wait patiently.',
+    my: '🎁 Kemajuan Tuntutan Ganjaran:\nKami telah memohon ganjaran ini untuk anda. Oleh kerana jumlah permintaan yang tinggi, ganjaran sedang diagihkan mengikut urutan dan dijangka akan diterima dalam masa setengah jam. Sila tunggu dengan sabar.'
+};
+
+// 生成新员工话术（含AI智能喂养 + 奖励领取进度）
+function generateNewbieSpeech() {
+    const data = levelData[newbieLevel];
+    const activityPercent = getInputValue('newbieActivity');
+    const extraPercent = getInputValue('newbieExtra');
+    const hasCash = getCheckboxValue('newbieCash');
+    const hasLucky = getCheckboxValue('newbieLucky');
+    const hasSuperDraw = getCheckboxValue('newbieSuperDraw');
+    const hasAiFeeding = getCheckboxValue('newbieAiFeeding');
+
+    const activityCustomAmount = getCustomAmount('newbieActivityAmount');
+    const extraCustomAmount = getCustomAmount('newbieExtraAmount');
+
+    const activityAmount = activityPercent > 0
+        ? (activityPercent / 100) * data.price
+        : activityCustomAmount;
+    const extraAmount = extraPercent > 0
+        ? (extraPercent / 100) * data.price
+        : extraCustomAmount;
+
+    const hasActivityReward = activityPercent > 0 || activityCustomAmount > 0;
+    const hasExtraReward = extraPercent > 0 || extraCustomAmount > 0;
+    const hasAnyDraw = hasLucky || hasSuperDraw;
+
+    let lines = [];
+
+    if (newbieLang === 'cn') {
+        lines.push('🎊 恭喜晋升 ' + bold(newbieLevel) + ' 成员！');
+        lines.push('您的成长，RS 共同见证！📈');
+
+        if (hasCash) {
+            lines.push('💰 *现金代码已发至账户，请查收！*');
+        }
+
+        if (hasActivityReward || hasExtraReward) {
+            let rewardLine = '额外奖励：';
+            if (hasActivityReward) {
+                rewardLine += ' ✅活动 ' + bold('RM' + activityAmount.toFixed(2));
+            }
+            if (hasExtraReward) {
+                rewardLine += ' + ✅额外 ' + bold('RM' + extraAmount.toFixed(2));
+            }
+            lines.push(rewardLine);
+        }
+
+        if (hasLucky) {
+            lines.push('🎁 幸运抽奖开启：');
+            lines.push('最高赢取 RM5,888 现金 + iPhone 17 Pro Max 📱');
+        }
+        if (hasSuperDraw) {
+            lines.push('🎁 超级大抽奖开启：');
+            lines.push('最高赢取 999.9纯金金条 + iPhone 18 Pro Max 📱');
+        }
+        if (hasAnyDraw) {
+            lines.push('（*领取后请截图分享至 RS 群组分享喜悦*）');
+        }
+
+        if (hasAiFeeding) {
+            lines.push('🤖 *获赠的价值RM1880的AI智能喂养已开通* 💪');
+        }
+
+        lines.push('💸 *' + newbieLevel + ' 收益*：');
+        lines.push('每个工作日：' + bold('RM' + data.daily));
+        lines.push('30个工作日：' + bold('RM' + data.monthly.toLocaleString()));
+        lines.push('365个工作日：' + bold('RM' + data.yearly.toLocaleString()));
+
+        lines.push('🌟 *专属权限已激活*：');
+        lines.push('✅ 更多伙伴邀请权限');
+        lines.push('✅ 专属牧场建设机会');
+
+        lines.push('*让我们积少成多，共创财富奇迹*！🚀');
+
+        // 奖励领取进度
+        lines.push('');
+        lines.push(PROGRESS_TEXT.cn);
+
+    } else if (newbieLang === 'en') {
+        lines.push('🎊 Congratulations on being promoted to ' + bold(newbieLevel) + ' member!');
+        lines.push('Your growth is witnessed by RS! 📈');
+
+        if (hasCash) {
+            lines.push('💰 *Cash code has been sent to your account, please check!*');
+        }
+
+        if (hasActivityReward || hasExtraReward) {
+            let rewardLine = 'Extra rewards: ';
+            if (hasActivityReward) {
+                rewardLine += ' ✅Activity ' + bold('RM' + activityAmount.toFixed(2));
+            }
+            if (hasExtraReward) {
+                rewardLine += ' + ✅Extra ' + bold('RM' + extraAmount.toFixed(2));
+            }
+            lines.push(rewardLine);
+        }
+
+        if (hasLucky) {
+            lines.push('🎁 Lucky draw is now open:');
+            lines.push('Win up to RM5,888 cash + iPhone 17 Pro Max 📱');
+        }
+        if (hasSuperDraw) {
+            lines.push('🎁 Super Lucky Draw is now open:');
+            lines.push('Win up to 999.9 pure gold bar + iPhone 18 Pro Max 📱');
+        }
+        if (hasAnyDraw) {
+            lines.push('(*Please screenshot and share to RS group to share the joy*)');
+        }
+
+        if (hasAiFeeding) {
+            lines.push('🤖 *Complimentary AI Smart Feeding worth RM1880 has been activated* 💪');
+        }
+
+        lines.push('💸 *' + newbieLevel + ' Earnings*:');
+        lines.push('Each working day: ' + bold('RM' + data.daily));
+        lines.push('30 working days: ' + bold('RM' + data.monthly.toLocaleString()));
+        lines.push('365 working days: ' + bold('RM' + data.yearly.toLocaleString()));
+
+        lines.push('🌟 *Exclusive privileges activated*:');
+        lines.push('✅ More partner invitation privileges');
+        lines.push('✅ Exclusive farm building opportunities');
+
+        lines.push('*Let us accumulate little by little and create wealth miracles together*! 🚀');
+
+        // 奖励领取进度
+        lines.push('');
+        lines.push(PROGRESS_TEXT.en);
+
+    } else {
+        lines.push('🎊 Tahniah atas kenaikan pangkat ke ahli ' + bold(newbieLevel) + '!');
+        lines.push('Pertumbuhan anda disaksikan oleh RS! 📈');
+
+        if (hasCash) {
+            lines.push('💰 *Kod tunai telah dihantar ke akaun, sila semak!*');
+        }
+
+        if (hasActivityReward || hasExtraReward) {
+            let rewardLine = 'Ganjaran tambahan: ';
+            if (hasActivityReward) {
+                rewardLine += ' ✅Aktiviti ' + bold('RM' + activityAmount.toFixed(2));
+            }
+            if (hasExtraReward) {
+                rewardLine += ' + ✅Tambahan ' + bold('RM' + extraAmount.toFixed(2));
+            }
+            lines.push(rewardLine);
+        }
+
+        if (hasLucky) {
+            lines.push('🎁 Cabutan bertuah kini dibuka:');
+            lines.push('Menang sehingga RM5,888 wang tunai + iPhone 17 Pro Max 📱');
+        }
+        if (hasSuperDraw) {
+            lines.push('🎁 Cabutan Bertuah Mega kini dibuka:');
+            lines.push('Menang sehingga 999.9 emas tulen + iPhone 18 Pro Max 📱');
+        }
+        if (hasAnyDraw) {
+            lines.push('(*Sila tangkap skrin dan kongsi ke kumpulan RS untuk kongsi kegembiraan*)');
+        }
+
+        if (hasAiFeeding) {
+            lines.push('🤖 *Pemberian Makanan Pintar AI bernilai RM1880 telah diaktifkan* 💪');
+        }
+
+        lines.push('💸 *Pendapatan ' + newbieLevel + '*:');
+        lines.push('Setiap hari bekerja: ' + bold('RM' + data.daily));
+        lines.push('30 hari bekerja: ' + bold('RM' + data.monthly.toLocaleString()));
+        lines.push('365 hari bekerja: ' + bold('RM' + data.yearly.toLocaleString()));
+
+        lines.push('🌟 *Keistimewaan eksklusif diaktifkan*:');
+        lines.push('✅ Lebih banyak keistimewaan jemputan rakan kongsi');
+        lines.push('✅ Peluang pembinaan ladang eksklusif');
+
+        lines.push('*Mari kita kumpulkan sedikit demi sedikit dan cipta keajaiban kekayaan bersama*! 🚀');
+
+        // 奖励领取进度
+        lines.push('');
+        lines.push(PROGRESS_TEXT.my);
+    }
+
+    return lines.join('\n');
+}
+
+// 生成邀请者话术（含奖励领取进度）
+function generateInviterSpeech() {
+    const bonusBase = getReferralBonus();
+    const newbiePrice = levelData[newbieLevel].price;
+    const activityPercent = getInputValue('inviterActivity');
+    const extraPercent = getInputValue('inviterExtra');
+    const hasCash = getCheckboxValue('inviterCash');
+    const hasLucky = getCheckboxValue('inviterLucky');
+    const isSubAccount = getCheckboxValue('inviterSubAccount');
+    const hasSuperDraw = getCheckboxValue('inviterSuperDraw');
+    const hasAiFeeding = getCheckboxValue('inviterAiFeeding');
+    const eligible = hasDailyCommission();
+
+    const activityCustomAmount = getCustomAmount('inviterActivityAmount');
+    const extraCustomAmount = getCustomAmount('inviterExtraAmount');
+
+    const activityAmount = activityPercent > 0
+        ? (activityPercent / 100) * newbiePrice
+        : activityCustomAmount;
+    const extraAmount = extraPercent > 0
+        ? (extraPercent / 100) * newbiePrice
+        : extraCustomAmount;
+
+    const hasActivityReward = activityPercent > 0 || activityCustomAmount > 0;
+    const hasExtraReward = extraPercent > 0 || extraCustomAmount > 0;
+
+    const totalReward = bonusBase
+        + (hasActivityReward ? activityAmount : 0)
+        + (hasExtraReward ? extraAmount : 0);
+
+    const hasAnyDraw = hasLucky || hasSuperDraw;
+
+    let lines = [];
+
+    // ===== 子账号专属话术 =====
+    if (isSubAccount) {
+        if (inviterLang === 'cn') {
+            lines.push('邀请成功，团队力量再添新成员！🎉');
+            lines.push('恭喜你成功成功创建 ' + newbieLevel + ' 子账号！');
+            if (hasCash) lines.push('💰 *现金代码已发至账户，请查收！*');
+            if (hasLucky) {
+                lines.push('🎁 幸运抽奖开启：');
+                lines.push('最高赢取 RM5,888 现金 + iPhone 17 Pro Max 📱');
+            }
+            if (hasSuperDraw) {
+                lines.push('🎁 超级大抽奖开启：');
+                lines.push('最高赢取 999.9纯金金条 + iPhone 18 Pro Max 📱');
+            }
+            if (hasAnyDraw) {
+                lines.push('（*请截图至 RS 群组分享喜悦，共沾喜气！*）');
+            }
+            if (hasAiFeeding) {
+                lines.push('🤖 *获赠的价值RM1880的AI智能喂养已开通* 💪');
+            }
+            lines.push('📊 本次邀请奖励如下：');
+            lines.push('✅ 推荐奖励：' + bold('RM' + bonusBase.toFixed(2)));
+            if (hasActivityReward) lines.push('✅ 活动奖励：' + bold('RM' + activityAmount.toFixed(2)));
+            if (hasExtraReward) lines.push('✅ 额外奖励：' + bold('RM' + extraAmount.toFixed(2)));
+            lines.push('💰 共计 ' + bold('RM' + totalReward.toFixed(2)) + '，已存入你的 RS 账号！');
+            if (eligible) {
+                lines.push('🚀 持续享受团队收益');
+                lines.push('从现在开始，每个工作日你都可享受该子账号产生的 3% 佣金，让每一次邀请都成为持续成长的动力！');
+            }
+            lines.push('创建子账号可享受与邀请成员相同的奖金待遇。继续携手拓展团队，共创更多机会与成果！💰🚀');
+            lines.push('感谢你的积极参与，让我们一起不断成长，迈向更美好的未来！✨');
+            // 奖励领取进度
+            lines.push('');
+            lines.push(PROGRESS_TEXT.cn);
+        } else if (inviterLang === 'en') {
+            lines.push('Invitation successful, the team gains new strength! 🎉');
+            lines.push('Congratulations on successfully creating a ' + newbieLevel + ' sub-account!');
+            if (hasCash) lines.push('💰 *Cash code has been sent to your account, please check!*');
+            if (hasLucky) {
+                lines.push('🎁 Lucky draw is now open:');
+                lines.push('Win up to RM5,888 cash + iPhone 17 Pro Max 📱');
+            }
+            if (hasSuperDraw) {
+                lines.push('🎁 Super Lucky Draw is now open:');
+                lines.push('Win up to 999.9 pure gold bar + iPhone 18 Pro Max 📱');
+            }
+            if (hasAnyDraw) {
+                lines.push('(*Please screenshot and share to RS group to share the joy*)');
+            }
+            if (hasAiFeeding) {
+                lines.push('🤖 *Complimentary AI Smart Feeding worth RM1880 has been activated* 💪');
+            }
+            lines.push('📊 Rewards for this invitation:');
+            lines.push('✅ Referral reward: ' + bold('RM' + bonusBase.toFixed(2)));
+            if (hasActivityReward) lines.push('✅ Activity reward: ' + bold('RM' + activityAmount.toFixed(2)));
+            if (hasExtraReward) lines.push('✅ Extra reward: ' + bold('RM' + extraAmount.toFixed(2)));
+            lines.push('💰 Total ' + bold('RM' + totalReward.toFixed(2)) + ' has been deposited into your RS account!');
+            if (eligible) {
+                lines.push('🚀 Continuous team earnings');
+                lines.push('From now on, you can enjoy 3% commission from this sub-account every working day, making every invitation a driving force for continuous growth!');
+            }
+            lines.push('Creating a sub-account gives you the same bonus treatment as inviting a member. Let us continue to expand the team together and create more opportunities and results! 💰🚀');
+            lines.push('Thank you for your active participation. Let us keep growing together towards a brighter future! ✨');
+            // 奖励领取进度
+            lines.push('');
+            lines.push(PROGRESS_TEXT.en);
+        } else {
+            lines.push('Jemputan berjaya, pasukan bertambah kekuatan! 🎉');
+            lines.push('Tahniah kerana berjaya mencipta akaun sub ' + newbieLevel + '!');
+            if (hasCash) lines.push('💰 *Kod tunai telah dihantar ke akaun, sila semak!*');
+            if (hasLucky) {
+                lines.push('🎁 Cabutan bertuah kini dibuka:');
+                lines.push('Menang sehingga RM5,888 wang tunai + iPhone 17 Pro Max 📱');
+            }
+            if (hasSuperDraw) {
+                lines.push('🎁 Cabutan Bertuah Mega kini dibuka:');
+                lines.push('Menang sehingga 999.9 emas tulen + iPhone 18 Pro Max 📱');
+            }
+            if (hasAnyDraw) {
+                lines.push('(*Sila tangkap skrin dan kongsi ke kumpulan RS untuk kongsi kegembiraan*)');
+            }
+            if (hasAiFeeding) {
+                lines.push('🤖 *Pemberian Makanan Pintar AI bernilai RM1880 telah diaktifkan* 💪');
+            }
+            lines.push('📊 Ganjaran jemputan ini:');
+            lines.push('✅ Ganjaran rujukan: ' + bold('RM' + bonusBase.toFixed(2)));
+            if (hasActivityReward) lines.push('✅ Ganjaran aktiviti: ' + bold('RM' + activityAmount.toFixed(2)));
+            if (hasExtraReward) lines.push('✅ Ganjaran tambahan: ' + bold('RM' + extraAmount.toFixed(2)));
+            lines.push('💰 Jumlah ' + bold('RM' + totalReward.toFixed(2)) + ' telah dimasukkan ke akaun RS anda!');
+            if (eligible) {
+                lines.push('🚀 Nikmati pendapatan pasukan berterusan');
+                lines.push('Mulai sekarang, anda boleh menikmati komisen 3% daripada akaun sub ini setiap hari bekerja, menjadikan setiap jemputan sebagai momentum pertumbuhan berterusan!');
+            }
+            lines.push('Mencipta akaun sub memberi anda layanan bonus yang sama seperti menjemput ahli. Mari kita terus mengembangkan pasukan bersama-sama dan mencipta lebih banyak peluang dan hasil! 💰🚀');
+            lines.push('Terima kasih atas penyertaan aktif anda. Mari kita terus berkembang bersama ke arah masa depan yang lebih cerah! ✨');
+            // 奖励领取进度
+            lines.push('');
+            lines.push(PROGRESS_TEXT.my);
+        }
+        return lines.join('\n');
+    }
+
+    // ===== 常规邀请话术 =====
+    if (inviterLang === 'cn') {
+        lines.push('邀请成功！团队再添新力量 🎉');
+        lines.push('恭喜！您已成功引荐一位 ' + bold(newbieLevel) + ' 加入 RS 大家庭。');
+
+        if (hasCash) {
+            lines.push('*您的现金代码已发放，收益翻倍指日可待！💪*');
+        }
+
+        if (hasLucky) {
+            lines.push('🎁 幸运抽奖开启：');
+            lines.push('最高赢取 RM5,888 现金 + iPhone 17 Pro Max 📱');
+        }
+        if (hasSuperDraw) {
+            lines.push('🎁 超级大抽奖开启：');
+            lines.push('最高赢取 999.9纯金金条 + iPhone 18 Pro Max 📱');
+        }
+        if (hasAnyDraw) {
+            lines.push('（*请截图至 RS 群组分享喜悦，共沾喜气！*）');
+        }
+
+        if (hasAiFeeding) {
+            lines.push('🤖 *获赠的价值RM1880的AI智能喂养已开通* 💪');
+        }
+
+        lines.push('📊 本次邀请战果：');
+        lines.push('✅ 推荐奖励：' + bold('RM' + bonusBase.toFixed(2)));
+        if (hasActivityReward) {
+            lines.push('✅ 活动奖励：' + bold('RM' + activityAmount.toFixed(2)));
+        }
+        if (hasExtraReward) {
+            lines.push('✅ 额外奖励：' + bold('RM' + extraAmount.toFixed(2)));
+        }
+        lines.push('💰 总计 ' + bold('RM' + totalReward.toFixed(2)) + ' 已存入您的 RS 账户！');
+
+        if (eligible) {
+            lines.push('🚀 *持续被动收益*：');
+            lines.push('即刻起，您将享有 下属每个工作日 3% 的佣金！');
+            lines.push('让每一份引荐，都化为源源不断的成长动力。');
+        }
+
+        lines.push('✨ 星火成炬，共创辉煌！');
+        lines.push('感谢您的行动力，让我们携手奔向更广阔的未来！🚀');
+
+        // 奖励领取进度
+        lines.push('');
+        lines.push(PROGRESS_TEXT.cn);
+
+    } else if (inviterLang === 'en') {
+        lines.push('Invitation successful! The team gains new strength 🎉');
+        lines.push('Congratulations! You have successfully referred a ' + bold(newbieLevel) + ' to join the RS family.');
+
+        if (hasCash) {
+            lines.push('*Your cash code has been issued, doubling your earnings is within reach! 💪*');
+        }
+
+        if (hasLucky) {
+            lines.push('🎁 Lucky draw is now open:');
+            lines.push('Win up to RM5,888 cash + iPhone 17 Pro Max 📱');
+        }
+        if (hasSuperDraw) {
+            lines.push('🎁 Super Lucky Draw is now open:');
+            lines.push('Win up to 999.9 pure gold bar + iPhone 18 Pro Max 📱');
+        }
+        if (hasAnyDraw) {
+            lines.push('(*Please screenshot to RS group to share the joy and spread the luck!*)');
+        }
+
+        if (hasAiFeeding) {
+            lines.push('🤖 *Complimentary AI Smart Feeding worth RM1880 has been activated* 💪');
+        }
+
+        lines.push('📊 Results of this invitation:');
+        lines.push('✅ Referral reward: ' + bold('RM' + bonusBase.toFixed(2)));
+        if (hasActivityReward) {
+            lines.push('✅ Activity reward: ' + bold('RM' + activityAmount.toFixed(2)));
+        }
+        if (hasExtraReward) {
+            lines.push('✅ Extra reward: ' + bold('RM' + extraAmount.toFixed(2)));
+        }
+        lines.push('💰 Total ' + bold('RM' + totalReward.toFixed(2)) + ' has been deposited into your RS account!');
+
+        if (eligible) {
+            lines.push('🚀 *Continuous passive income*:');
+            lines.push('From now on, you will enjoy 3% commission from your subordinates every working day!');
+            lines.push('Let every referral become a continuous driving force for growth.');
+        }
+
+        lines.push('✨ Sparks become flames, create brilliance together!');
+        lines.push('Thank you for your initiative, let us work together towards a broader future! 🚀');
+
+        // 奖励领取进度
+        lines.push('');
+        lines.push(PROGRESS_TEXT.en);
+
+    } else {
+        lines.push('Jemputan berjaya! Pasukan bertambah kekuatan 🎉');
+        lines.push('Tahniah! Anda telah berjaya merujuk ' + bold(newbieLevel) + ' menyertai keluarga RS.');
+
+        if (hasCash) {
+            lines.push('*Kod tunai anda telah dikeluarkan, menggandakan pendapatan sudah dekat! 💪*');
+        }
+
+        if (hasLucky) {
+            lines.push('🎁 Cabutan bertuah kini dibuka:');
+            lines.push('Menang sehingga RM5,888 wang tunai + iPhone 17 Pro Max 📱');
+        }
+        if (hasSuperDraw) {
+            lines.push('🎁 Cabutan Bertuah Mega kini dibuka:');
+            lines.push('Menang sehingga 999.9 emas tulen + iPhone 18 Pro Max 📱');
+        }
+        if (hasAnyDraw) {
+            lines.push('(*Sila tangkap skrin ke kumpulan RS untuk kongsi kegembiraan dan sebarkan keberuntungan!*)');
+        }
+
+        if (hasAiFeeding) {
+            lines.push('🤖 *Pemberian Makanan Pintar AI bernilai RM1880 telah diaktifkan* 💪');
+        }
+
+        lines.push('📊 Keputusan jemputan ini:');
+        lines.push('✅ Ganjaran rujukan: ' + bold('RM' + bonusBase.toFixed(2)));
+        if (hasActivityReward) {
+            lines.push('✅ Ganjaran aktiviti: ' + bold('RM' + activityAmount.toFixed(2)));
+        }
+        if (hasExtraReward) {
+            lines.push('✅ Ganjaran tambahan: ' + bold('RM' + extraAmount.toFixed(2)));
+        }
+        lines.push('💰 Jumlah ' + bold('RM' + totalReward.toFixed(2)) + ' telah dimasukkan ke akaun RS anda!');
+
+        if (eligible) {
+            lines.push('🚀 *Pendapatan pasif berterusan*:');
+            lines.push('Mulai sekarang, anda akan menikmati komisen 3% daripada bawahan setiap hari bekerja!');
+            lines.push('Biar setiap rujukan menjadi momentum pertumbuhan yang berterusan.');
+        }
+
+        lines.push('✨ Percikan menjadi api, cipta kecemerlangan bersama!');
+        lines.push('Terima kasih atas inisiatif anda, mari kita bekerjasama ke arah masa depan yang lebih cerah! 🚀');
+
+        // 奖励领取进度
+        lines.push('');
+        lines.push(PROGRESS_TEXT.my);
+    }
+
+    return lines.join('\n');
+}
+
+// 更新预览（同时显示进度通知块，但话术已包含，可保留额外强调）
+function updatePreview() {
+    const newbieSpeech = generateNewbieSpeech();
+    const inviterSpeech = generateInviterSpeech();
+
+    document.getElementById('newbiePreview').textContent = newbieSpeech;
+    document.getElementById('inviterPreview').textContent = inviterSpeech;
+
+    // 同步进度通知UI块（视觉强化，不影响话术）
+    const newbieProgressEl = document.getElementById('newbieProgressNotice');
+    const inviterProgressEl = document.getElementById('inviterProgressNotice');
+    const progressCn = PROGRESS_TEXT.cn;
+    // 根据当前语言展示对应提示，但通知区块简单显示中文版即可（话术里已多语言）
+    newbieProgressEl.textContent = progressCn;
+    inviterProgressEl.textContent = progressCn;
+    newbieProgressEl.style.display = 'block';
+    inviterProgressEl.style.display = 'block';
+
+    const ruleEl = document.getElementById('ruleText');
+    let ruleHtml = '';
+    if (hasDailyCommission()) {
+        ruleHtml += '✅ 邀请者等级 ≥ 新员工 → 显示每日3%佣金段落<br>';
+    } else {
+        ruleHtml += '⚠️ 邀请者等级 < 新员工 → 隐藏每日3%佣金段落<br>';
+    }
+    ruleHtml += '💵 现金代码勾选后添加现金代码提示 | 🎰 幸运抽奖勾选后添加抽奖机会提示 | 🧑‍🤝‍🧑 子账号勾选后使用子账号专属话术 | 🎰 超级大抽奖勾选后显示超级大抽奖提示 | 🤖 AI智能喂养勾选后显示AI智能喂养提示<br>';
+    ruleHtml += '🏷️ 奖励金额：百分比 &gt; 0 时按百分比计算；百分比为 0 时以自定义金额为准（金额自动带 RM）<br>';
+    ruleHtml += '🎁 奖励领取进度：固定文案已追加至话术末尾。';
+    ruleEl.innerHTML = ruleHtml;
+}
+
+// 复制功能
+async function copyToClipboard(text, btn) {
+    let success = false;
+
+    if (navigator.clipboard && window.isSecureContext) {
+        try {
+            await navigator.clipboard.writeText(text);
+            success = true;
+        } catch (err) {
+            console.warn('Clipboard API failed:', err);
+        }
+    }
+
+    if (!success) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+
+        try {
+            success = document.execCommand('copy');
+        } catch (err) {
+            console.error('Fallback copy failed:', err);
+            success = false;
+        } finally {
+            document.body.removeChild(textarea);
+        }
+    }
+
+    if (success) {
+        const original = btn.innerHTML;
+        btn.innerHTML = '✅ 已复制！';
+        btn.classList.add('copied');
+        setTimeout(() => {
+            btn.innerHTML = original;
+            btn.classList.remove('copied');
+        }, 1500);
+    } else {
+        const previewId = btn.getAttribute('data-target');
+        const preview = document.getElementById(previewId);
+        if (preview) {
+            const range = document.createRange();
+            range.selectNodeContents(preview);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            alert('请按 Ctrl+C 复制选中的文本');
+        }
+    }
+
+    return success;
+}
+
+function copyNewbie(event) {
+    const text = document.getElementById('newbiePreview').textContent;
+    const btn = event.target.closest('.copy-btn');
+    btn.setAttribute('data-target', 'newbiePreview');
+    copyToClipboard(text, btn);
+}
+
+function copyInviter(event) {
+    const text = document.getElementById('inviterPreview').textContent;
+    const btn = event.target.closest('.copy-btn');
+    btn.setAttribute('data-target', 'inviterPreview');
+    copyToClipboard(text, btn);
+}
+</script>
+</body>
+</html>
